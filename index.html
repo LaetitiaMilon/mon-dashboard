@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard redesign</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+body { background: #e8eef8; padding: 16px; }
+
+.outer {
+  background: linear-gradient(135deg, #B3CFFB 0%, #EFF1F2 64%, #B3CFFB 100%);
+  border-radius: 20px;
+  padding: 20px;
+  min-height: 96vh;
+}
+
+.topbar {
+  background: #1A2340;
+  border-radius: 14px;
+  padding: 0 20px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 10px;
+}
+.topbar-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 20px;
+  border-right: 0.5px solid rgba(255,255,255,0.15);
+  min-width: 145px;
+}
+.brand-badge {
+  font-size: 9px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255,255,255,0.15);
+  border-radius: 5px;
+  padding: 2px 8px;
+  display: inline-block;
+  margin-bottom: 4px;
+  letter-spacing: 0.3px;
+}
+.brand-val { font-size: 22px; font-weight: 700; color: #fff; line-height: 1; }
+.brand-sub { font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.kpi-strip { display: flex; flex: 1; }
+.kpi-item { flex: 1; padding: 0 18px; border-left: 0.5px solid rgba(255,255,255,0.12); }
+.kpi-lbl { font-size: 10px; color: rgba(255,255,255,0.5); line-height: 1.3; margin-bottom: 2px; }
+.kpi-val { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.2; }
+.q-btns { display: flex; gap: 4px; margin-left: 16px; }
+.q-btn {
+  padding: 5px 11px; border-radius: 8px; font-size: 11px; font-weight: 600;
+  border: none; cursor: pointer; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6);
+  transition: all 0.15s;
+}
+.q-btn.active { background: #fff; color: #1A2340; }
+.q-btn:hover:not(.active) { background: rgba(255,255,255,0.2); }
+
+.body { display: grid; grid-template-columns: 170px 1fr; gap: 10px; }
+
+.sidebar {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.filter-lbl { font-size: 10px; font-weight: 600; color: #1A2340; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+.filter-sel {
+  width: 100%; font-size: 11px; color: #4A6FA5;
+  background: #F4F6FB; border: 0.5px solid #DDE3F0;
+  border-radius: 7px; padding: 5px 8px; appearance: none; cursor: pointer;
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.legend-row { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #3A4A70; margin-bottom: 5px; }
+
+.right { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.98fr); grid-template-rows: auto auto; gap: 10px; }
+.card { background: #fff; border-radius: 14px; padding: 14px 16px; }
+.card-title { font-size: 12px; font-weight: 600; color: #1A2340; margin-bottom: 10px; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; table-layout: fixed; }
+.tbl th {
+  color: #7B8DB0; font-weight: 500; text-align: left;
+  padding: 4px 6px; border-bottom: 1px solid #EEF1F8;
+  font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.tbl td { padding: 6px 6px; color: #2A3655; border-bottom: 0.5px solid #F2F4FA; vertical-align: middle; }
+.tbl tr:last-child td { border: none; font-weight: 700; color: #1A2340; font-size: 11px; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 20px; font-size: 9.5px; font-weight: 600; }
+.pill.red { background: #FFE0DD; color: #B84033; }
+.pill.green { background: #D5F5E3; color: #0B7A5A; }
+</style>
+</head>
+<body>
+
+<div class="outer">
+
+  <div class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-badge">Dashboard redesign</span>
+      <span class="brand-val">$2,80M</span>
+      <span class="brand-sub">Objectif : $71,5K</span>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-item"><div class="kpi-lbl">CA Global</div><div class="kpi-val">$10,01M</div></div>
+      <div class="kpi-item"><div class="kpi-lbl">CA Commercial</div><div class="kpi-val">$10,01M</div></div>
+      <div class="kpi-item"><div class="kpi-lbl">TX conversion</div><div class="kpi-val">57,46 %</div></div>
+      <div class="kpi-item"><div class="kpi-lbl">Opps gagnées</div><div class="kpi-val">4K</div></div>
+      <div class="kpi-item"><div class="kpi-lbl">Cycle de vente</div><div class="kpi-val">57 j.</div></div>
+    </div>
+    <div class="q-btns">
+      <button class="q-btn active" onclick="setQ(this)">T1</button>
+      <button class="q-btn" onclick="setQ(this)">T2</button>
+      <button class="q-btn" onclick="setQ(this)">T3</button>
+      <button class="q-btn" onclick="setQ(this)">T4</button>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div class="sidebar">
+      <div>
+        <div class="filter-lbl">Bureau régional</div>
+        <select class="filter-sel"><option>Tout</option></select>
+      </div>
+      <div>
+        <div class="filter-lbl">Commercial</div>
+        <select class="filter-sel"><option>Tout</option></select>
+      </div>
+      <div>
+        <div class="filter-lbl">Produit</div>
+        <select class="filter-sel"><option>Tout</option></select>
+      </div>
+      <div>
+        <div class="filter-lbl">Client</div>
+        <select class="filter-sel"><option>Tout</option></select>
+      </div>
+      <div style="margin-top:4px;">
+        <div class="filter-lbl" style="margin-bottom:8px;">Produits</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#1A2340"></span>GTXPro</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#5233B8"></span>GTX Plus Pro</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#0B7A5A"></span>MG Advanced</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#6E9BC5"></span>GTX Plus Basic</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#B84033"></span>GTX Basic</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#4A6FA5"></span>GTK 500</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#7B8DB0"></span>MG Special</div>
+      </div>
+    </div>
+
+    <div class="right">
+
+      <div class="card">
+        <div class="card-title">CA par produit</div>
+        <div style="position:relative;height:210px;">
+          <canvas id="barChart" role="img" aria-label="CA par produit">CA par produit</canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Évolution du CA par mois</div>
+        <div style="display:flex;gap:14px;margin-bottom:8px;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#3A4A70">
+            <span style="width:10px;height:3px;background:#1A2340;display:inline-block;border-radius:2px"></span>CA
+          </span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#3A4A70">
+            <span style="width:10px;height:0;border-top:2px dashed #4A6FA5;display:inline-block"></span>CA trim. préc.
+          </span>
+        </div>
+        <div style="position:relative;height:188px;">
+          <canvas id="lineChart" role="img" aria-label="Évolution CA par mois">Évolution CA</canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">CA par produit et par client</div>
+        <div style="position:relative;height:210px;">
+          <canvas id="hbarChart" role="img" aria-label="CA par produit et par client">CA par client</canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Détail par produit</div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:26%">Produit</th>
+              <th style="width:22%">CA réalisé</th>
+              <th style="width:10%">Opps.</th>
+              <th style="width:14%">Conv.</th>
+              <th style="width:12%">Prix</th>
+              <th style="width:16%">Cycle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>GTK 500</td><td>$400 612</td><td><span class="pill red">15</span></td><td>46,88 %</td><td>$26 768</td><td><span class="pill red">92 j</span></td></tr>
+            <tr><td>GTX Basic</td><td>$499 263</td><td>915</td><td>58,54 %</td><td>$550</td><td>59 j</td></tr>
+            <tr><td>GTX Plus Basic</td><td>$705 275</td><td>653</td><td>55,91 %</td><td>$1 096</td><td>61 j</td></tr>
+            <tr><td>GTX Plus Pro</td><td>$2 629 651</td><td>479</td><td>58,85 %</td><td>$5 482</td><td>55 j</td></tr>
+            <tr><td>GTXPro</td><td style="color:#0B7A5A;font-weight:700">$3 510 578</td><td>729</td><td>57,95 %</td><td>$4 821</td><td><span class="pill green">54 j</span></td></tr>
+            <tr><td>MG Advanced</td><td>$2 216 387</td><td>654</td><td>55,38 %</td><td>$3 393</td><td>56 j</td></tr>
+            <tr><td>MG Special</td><td style="color:#B84033;font-weight:700">$43 768</td><td>793</td><td>58,35 %</td><td>$55</td><td>57 j</td></tr>
+            <tr><td>Total</td><td>$10 005 534</td><td>4 238</td><td>57,46 %</td><td>$42 165</td><td>57 j</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function setQ(btn) {
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+const navy='#1A2340', blue='#4A6FA5', teal='#0B7A5A', violet='#5233B8', coral='#B84033', mid='#6E9BC5', slate='#7B8DB0', gridC='#EEF1F8';
+const fnt = { family: 'Inter, system-ui, sans-serif', size: 10 };
+const tooltip = { backgroundColor:'#fff', titleColor:navy, bodyColor:slate, borderColor:gridC, borderWidth:1, padding:8, titleFont:{...fnt,weight:'600'}, bodyFont:fnt };
+const scaleBase = {
+  x: { grid:{display:false}, ticks:{color:slate,font:fnt}, border:{display:false} },
+  y: { grid:{color:gridC,drawTicks:false}, ticks:{color:slate,font:fnt,padding:4}, border:{display:false} }
+};
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: ['GTXPro','GTX+Pro','MG Adv.','GTX+Bas.','GTX Bas.','GTK 500','MG Sp.'],
+    datasets: [{
+      data: [3510578,2629651,2216387,705275,499263,400612,43768],
+      backgroundColor: [navy,violet,teal,mid,coral,blue,slate],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{display:false}, tooltip },
+    scales: {
+      x: { ...scaleBase.x, ticks:{...scaleBase.x.ticks, maxRotation:40, font:{size:9}} },
+      y: { ...scaleBase.y, ticks:{...scaleBase.y.ticks, callback: v => '$'+(v/1e6).toFixed(1)+'M'} }
+    }
+  }
+});
+
+const months = ['mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+new Chart(document.getElementById('lineChart'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      { label:'CA', data:[1240,830,880,1200,1380,800,900,1250,800,1200], borderColor:navy, backgroundColor:'rgba(26,35,64,0.07)', fill:true, tension:0.4, pointRadius:2.5, pointBackgroundColor:navy, borderWidth:2 },
+      { label:'CA trim. préc.', data:[1100,900,850,1150,1320,820,1100,1200,850,1150], borderColor:blue, borderDash:[5,4], backgroundColor:'transparent', tension:0.4, pointRadius:1.5, pointBackgroundColor:blue, borderWidth:1.5 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{display:false}, tooltip },
+    scales: {
+      x: { ...scaleBase.x, ticks:{...scaleBase.x.ticks, font:{size:9}, maxRotation:30} },
+      y: { ...scaleBase.y, ticks:{...scaleBase.y.ticks, callback: v => '$'+(v/1e3).toFixed(0)+'K'} }
+    }
+  }
+});
+
+new Chart(document.getElementById('hbarChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Kan-c.','Konex','Condax','Cheers','Hotte.','Good.','Treeq.','Ware.','Xx-hol.'],
+    datasets: [
+      { label:'GTXPro',    data:[40,30,25,35,20,45,30,25,50], backgroundColor:navy,   borderRadius:2 },
+      { label:'MG Adv.',   data:[20,25,30,20,35,15,25,30,15], backgroundColor:teal,   borderRadius:2 },
+      { label:'GTX+Pro',   data:[25,20,25,25,20,20,25,20,20], backgroundColor:violet, borderRadius:2 },
+      { label:'GTX Bas.',  data:[15,25,20,20,25,20,20,25,15], backgroundColor:coral,  borderRadius:2 }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend:{display:false}, tooltip },
+    scales: {
+      x: { stacked:true, grid:{color:gridC}, ticks:{color:slate,font:{size:9},callback:v=>v+'%'}, border:{display:false}, max:100 },
+      y: { stacked:true, grid:{display:false}, ticks:{color:slate,font:{size:9}}, border:{display:false} }
+    }
+  }
+});
+</script>
+</body>
+</html>
